@@ -37,6 +37,8 @@ const settingsForm = () => h('form', { class: 'card settings', novalidate: true 
     field('Button text', h('input', { name: 'buttonText', maxlength: '40' })),
     field('Footer line', h('input', { name: 'footer', maxlength: '200' }), 'Leave empty for no footer'),
   ]),
+  field('Amazon tracking ID', h('input', { name: 'trackingTag', placeholder: 'dealsupdatertg-21', maxlength: '40', autocomplete: 'off', spellcheck: 'false' }),
+    'Buy buttons in the channel use this ID, so Telegram clicks show on their own in Amazon reports. Leave empty to keep the site tag.'),
   h('h4', {}, ['Changes']),
   toggle('editOnChange', 'Edit posts when I change a deal', 'Price, notes or photo edits update the post that is already in the channel'),
   toggle('popularOnly', 'Only post popular deals', 'Needs proof people buy it (sales, reviews, a badge or trending), a real discount and a good rating'),
@@ -62,7 +64,7 @@ const read = (form, s) => {
   return {
     ...s, enabled: e.enabled.checked, chatId: e.chatId.value.trim(), postSince: since ? new Date(since).toISOString() : '',
     maxPerRun: Number(e.maxPerRun.value), postEveryMinutes: Number(e.postEveryMinutes.value), withPhoto: e.withPhoto.checked, silent: e.silent.checked,
-    buttonText: e.buttonText.value.trim(), footer: e.footer.value.trim(), editOnChange: e.editOnChange.checked,
+    buttonText: e.buttonText.value.trim(), trackingTag: e.trackingTag.value.trim(), footer: e.footer.value.trim(), editOnChange: e.editOnChange.checked,
     skipTelegramSourced: e.skipTelegramSourced.checked, popularOnly: e.popularOnly.checked, onRemove: e.onRemove.value,
   };
 };

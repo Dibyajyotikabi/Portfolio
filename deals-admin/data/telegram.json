@@ -11,5 +11,6 @@
  "maxPerRun": 10,
  "postEveryMinutes": 30,
  "buttonText": "Buy on Amazon",
+ "trackingTag": "dealsupdatertg-21",
  "footer": "More checked deals: https://dibyajyotikabi.com/deals/"
 }

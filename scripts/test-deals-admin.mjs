@@ -274,3 +274,18 @@ test('validateDeal keeps a clean offer breakdown only with a best price', () => 
   assert.deepEqual(validateDeal(deal({ best: 1499, offers })).deal.offers, offers.slice(0, 2));
   assert.equal(validateDeal(deal({ offers })).deal.offers, undefined);
 });
+
+test('the buy button uses the Telegram tracking ID when one is set', () => {
+  const url = postPayload(deal(), { ...ON, trackingTag: 'dealsupdatertg-21' }).button.url;
+  assert.equal(url, 'https://www.amazon.in/dp/B0C8MTWMK2?tag=dealsupdatertg-21');
+});
+
+test('the buy button keeps the site tag when no tracking ID is set or the ID is malformed', () => {
+  assert.equal(postPayload(deal(), ON).button.url, 'https://www.amazon.in/dp/B0C8MTWMK2?tag=wwwbestdeal0d-21');
+  assert.equal(postPayload(deal(), { ...ON, trackingTag: 'bad tag&x=1' }).button.url, 'https://www.amazon.in/dp/B0C8MTWMK2?tag=wwwbestdeal0d-21');
+});
+
+test('the tracking ID is only applied to Amazon links', () => {
+  const other = 'https://www.flipkart.com/item/p/abc?pid=1';
+  assert.equal(postPayload(deal({ buyUrl: other }), { ...ON, trackingTag: 'dealsupdatertg-21' }).button.url, other);
+});

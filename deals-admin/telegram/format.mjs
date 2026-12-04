@@ -16,10 +16,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
   maxPerRun: 10,
   postEveryMinutes: 0,
   buttonText: 'Buy on Amazon',
+  /* Amazon Associates tracking ID for channel posts, so Telegram clicks show apart from the site's */
+  trackingTag: '',
   footer: 'More checked deals: https://dibyajyotikabi.com/deals/',
 });
 
 export const ON_REMOVE = ['mark', 'delete', 'keep'];
+export const TRACKING_TAG_RE = /^[a-z0-9][a-z0-9-]{0,38}-\d{2}$/i;
+const AMAZON_HOST_RE = /(^|\.)amazon\.in$/i;
 const CAPTION_LIMIT = 1024;
 const TEXT_LIMIT = 4096;
 const TRIM_STEP = 40;
@@ -119,12 +123,23 @@ export const postText = (deal, settings) => {
   return text;
 };
 
+/* Puts the channel's own tracking ID on Amazon links; any other link is left as it is */
+export const withTrackingTag = (link, tag) => {
+  if (!TRACKING_TAG_RE.test(String(tag || ''))) return link;
+  try {
+    const url = new URL(link);
+    if (!AMAZON_HOST_RE.test(url.hostname)) return link;
+    url.searchParams.set('tag', tag);
+    return url.href;
+  } catch { return link; }
+};
+
 export const postPayload = (deal, settings) => {
   const s = mergeSettings(settings);
   return {
     text: postText(deal, s),
     photo: s.withPhoto ? photoUrl(deal.image) : null,
-    button: { text: s.buttonText || DEFAULT_SETTINGS.buttonText, url: deal.buyUrl },
+    button: { text: s.buttonText || DEFAULT_SETTINGS.buttonText, url: withTrackingTag(deal.buyUrl, s.trackingTag) },
   };
 };
 
